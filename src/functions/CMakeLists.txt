@@ -12,6 +12,8 @@ add_library(
   ducklake_set_commit_message.cpp
   ducklake_set_option.cpp
   ducklake_snapshots.cpp
+  ducklake_file_processor.cpp
+  ducklake_create_table_from_files.cpp
   ducklake_options.cpp
   ducklake_table_changes.cpp
   ducklake_table_info.cpp

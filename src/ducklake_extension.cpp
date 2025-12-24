@@ -70,6 +70,9 @@ static void LoadInternal(ExtensionLoader &loader) {
 	auto add_files = DuckLakeAddDataFilesFunction::GetFunctions();
 	loader.RegisterFunction(add_files);
 
+	auto create_table_from_files = DuckLakeCreateTableFromFilesFunction::GetFunctions();
+	loader.RegisterFunction(create_table_from_files);
+
 	DuckLakeCurrentSnapshotFunction current_snapshot;
 	loader.RegisterFunction(current_snapshot);
 

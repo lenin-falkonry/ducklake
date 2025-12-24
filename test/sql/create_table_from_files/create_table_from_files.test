@@ -1,0 +1,54 @@
+# name: test/sql/create_table_from_files/create_table_from_files.test
+# description: test ducklake creating table from files
+# group: [create_table_from_files]
+
+require ducklake
+
+require parquet
+
+test-env DUCKLAKE_CONNECTION __TEST_DIR__/{UUID}.db
+
+test-env DATA_PATH __TEST_DIR__
+
+
+statement ok
+ATTACH 'ducklake:${DUCKLAKE_CONNECTION}' AS ducklake (DATA_PATH '${DATA_PATH}/ducklake_create_table/', METADATA_CATALOG 'metadata');
+
+# write a parquet file outside of DuckLake
+statement ok
+COPY (SELECT 100 col1, 'hello' col2) TO '${DATA_PATH}/ducklake_create_table/my_file.parquet';
+
+statement ok
+BEGIN
+
+# Create table from file
+statement ok
+CALL ducklake_create_table_from_files('ducklake', 'test_table', '${DATA_PATH}/ducklake_create_table/my_file.parquet')
+
+# Check contents
+query II
+FROM ducklake.test_table
+----
+100	hello
+
+statement ok
+COMMIT
+
+# Check contents after commit
+query II
+FROM ducklake.test_table
+----
+100	hello
+
+# Add another file and verify
+statement ok
+COPY (SELECT 200 col1, 'world' col2) TO '${DATA_PATH}/ducklake_create_table/my_file2.parquet';
+
+statement ok
+CALL ducklake_add_data_files('ducklake', 'test_table', '${DATA_PATH}/ducklake_create_table/my_file2.parquet')
+
+query II rowsort
+FROM ducklake.test_table
+----
+100	hello
+200	world

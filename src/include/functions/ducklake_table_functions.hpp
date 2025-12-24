@@ -114,7 +114,13 @@ public:
 	DuckLakeCurrentSnapshotFunction();
 };
 
+
 class DuckLakeAddDataFilesFunction : public TableFunction {
+public:
+	static TableFunctionSet GetFunctions();
+};
+
+class DuckLakeCreateTableFromFilesFunction : public TableFunction {
 public:
 	static TableFunctionSet GetFunctions();
 };
